@@ -11,7 +11,8 @@
     "seedgen.MixinPaintedTerrain",
     "seedgen.MixinPaintedWorld",
     "seedgen.MixinStandIn",
-    "chunky.MixinForgeWorld"
+    "chunky.MixinForgeWorld",
+    "dh.MixinDhChunkyAccessor"
   ],
   "client": [
     "WeightedVariantsAccessor"
