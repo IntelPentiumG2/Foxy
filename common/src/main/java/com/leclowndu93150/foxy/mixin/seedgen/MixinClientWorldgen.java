@@ -2,14 +2,22 @@ package com.leclowndu93150.foxy.mixin.seedgen;
 
 import com.leclowndu93150.foxy.mixin.PathPackResourcesAccessor;
 import net.minecraft.SharedConstants;
+import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.neoforged.neoforge.registries.DataPackRegistriesHooks;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Opens each mod's data the way the game does, overlays included, when Voxy SeedGen reads worldgen on the client.
@@ -20,6 +28,10 @@ import java.nio.file.Path;
  * feature 26.1 removed) fails the whole registry load. SeedGen falls back to vanilla's worldgen, reports no mods
  * to the server, and the server refuses to share its seed. Reopening the root with the overlays the current data
  * format selects gives SeedGen the same files the server loads.
+ *
+ * <p>SeedGen also asks Fabric API for mods' own datapack registries and, finding none on NeoForge, reads vanilla's
+ * alone. Lithostitched's density functions name its {@code lithostitched:fast_noise_config} registry, so they failed
+ * too. NeoForge lists those registries in {@code DataPackRegistriesHooks}; they are added to SeedGen's list.
  */
 @Mixin(targets = "mobius.voxyseedgen.terrain.ClientWorldgen", remap = false)
 public abstract class MixinClientWorldgen {
@@ -33,5 +45,16 @@ public abstract class MixinClientWorldgen {
         if (meta == null || meta.overlays().isEmpty()) return pack;
         resources.close();
         return supplier.openFull(resources.location(), meta);
+    }
+
+    @Inject(method = "dynamicRegistries", at = @At("RETURN"), cancellable = true)
+    private static void foxy$withModRegistries(boolean all, CallbackInfoReturnable<List<RegistryDataLoader.RegistryData<?>>> cir) {
+        List<RegistryDataLoader.RegistryData<?>> list = new ArrayList<>(cir.getReturnValue());
+        Set<Object> keys = new HashSet<>();
+        list.forEach(data -> keys.add(data.key()));
+        for (RegistryDataLoader.RegistryData<?> data : DataPackRegistriesHooks.getDataPackRegistries()) {
+            if (keys.add(data.key())) list.add(data);
+        }
+        cir.setReturnValue(list);
     }
 }
