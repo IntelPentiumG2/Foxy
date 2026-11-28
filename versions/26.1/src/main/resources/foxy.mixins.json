@@ -12,8 +12,7 @@
     "seedgen.MixinPaintedWorld",
     "seedgen.MixinStandIn",
     "chunky.MixinForgeWorld",
-    "dh.MixinDhChunkyAccessor",
-    "dh.MixinCompiledDensityFunction"
+    "dh.MixinDhChunkyAccessor"
   ],
   "client": [
     "WeightedVariantsAccessor"

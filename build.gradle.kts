@@ -79,11 +79,3 @@ prism {
     }
 
 }
-
-// C2ME's density-function compiler module (jar-in-jar of c2me-neoforge, not on any maven) for the Turbo mixin: extract
-// META-INF/jars/c2me-neoforge-opts-dfc-*.jar from the c2me-neoforge jar into libs/ (git-ignored) before building.
-project(":26.1") {
-    afterEvaluate {
-        dependencies { "compileOnly"(files(rootProject.file("libs/c2me-neoforge-opts-dfc-mc26.1.2.jar"))) }
-    }
-}
