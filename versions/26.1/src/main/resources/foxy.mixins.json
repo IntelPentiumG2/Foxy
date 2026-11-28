@@ -6,6 +6,8 @@
   "mixins": [
     "MixinCommandSourceStack",
     "MixinServerChunkCache",
+    "PathPackResourcesAccessor",
+    "seedgen.MixinClientWorldgen",
     "seedgen.MixinPaintedTerrain",
     "seedgen.MixinPaintedWorld",
     "seedgen.MixinStandIn",
