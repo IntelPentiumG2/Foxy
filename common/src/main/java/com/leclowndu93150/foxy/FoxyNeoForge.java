@@ -17,6 +17,22 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @Mod("foxy")
 public class FoxyNeoForge {
+    /**
+     * Whether Voxy's jar is installed. Foxy also bridges other Fabric mods (Voxy SeedGen, Chunky's ingest) and runs on
+     * servers without Voxy; with Voxy disabled (Distant Horizons instead) its client setup used to die on
+     * NoClassDefFoundError: me/cortex/voxy/client/DebugEntries. Looked up without initialising the class.
+     */
+    static final boolean VOXY = voxyPresent();
+
+    private static boolean voxyPresent() {
+        try {
+            Class.forName("me.cortex.voxy.commonImpl.VoxyCommon", false, FoxyNeoForge.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
 
     public FoxyNeoForge(IEventBus modBus) {
         // Before any Voxy code runs, so RocksDB never falls back to a fresh copy in /tmp.
@@ -40,7 +56,7 @@ public class FoxyNeoForge {
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
-        DebugEntries.init();
+        if (VOXY) DebugEntries.init();
         FoxyConfigScreens.registerAll();
     }
 
@@ -53,7 +69,7 @@ public class FoxyNeoForge {
     private void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         ClientCommandRegistrationCallback.EVENT.invoke(
                 l -> l.register((CommandDispatcher) event.getDispatcher(), event.getBuildContext()));
-        if (VoxyCommon.isAvailable()) {
+        if (VOXY && VoxyCommon.isAvailable()) {
             FoxyCommands.register(event.getDispatcher());
         }
     }
